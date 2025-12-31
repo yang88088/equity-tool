@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>股权设计助手 - 简化模式</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- 精简图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- 预连接优化 -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+</head>
+<body>
+    <!-- 加载占位符 -->
+    <div id="loading" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #f8fafc;">
+        <div class="spinner"></div>
+        <p style="margin-top: 20px; color: #6a11cb; font-weight: bold;">正在加载股权设计助手...</p>
+    </div>
+    
+    <!-- 主容器 -->
+    <div class="container" style="display: none;" id="main-container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-title">
+                <h1><i class="fas fa-chart-pie"></i> 股权设计助手</h1>
+                <p class="subtitle">简化模式 - 适合初创企业、快速使用</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel"></i> 导出Excel
+                </button>
+                <button class="btn btn-primary" onclick="saveData()">
+                    <i class="fas fa-save"></i> 保存数据
+                </button>
+                <button class="btn btn-outline" onclick="resetData()">
+                    <i class="fas fa-redo"></i> 重置
+                </button>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 第一行：企业画像 -->
+            <div class="row">
+                <div class="col-full">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-building"></i> 一、企业画像</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="company-profile-grid">
+                                <div class="form-group">
+                                    <label for="industry">企业行业类型：</label>
+                                    <select id="industry" class="form-control" onchange="updateIndustry(this.value)">
+                                        <option value="科技型">科技型</option>
+                                        <option value="制造型">制造型</option>
+                                        <option value="服务型">服务型</option>
+                                        <option value="贸易型">贸易型</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="registeredCapital">注册资本总额（万元）：</label>
+                                    <input type="number" id="registeredCapital" class="form-control" 
+                                           value="100" min="0" step="1" 
+                                           onchange="updateCapital(this.value)">
+                                </div>
+                            </div>
+                            
+                            <!-- 行业权重部分 - 两列布局 -->
+                            <div class="weights-container">
+                                <!-- 左侧：当前行业权重调整 -->
+                                <div class="weights-adjustment">
+                                    <h3><i class="fas fa-weight"></i> 行业权重（自动加载，可微调）</h3>
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="text-align: center;">权重维度</th>
+                                                <th style="text-align: center;">权重值</th>
+                                                <th style="text-align: center;">微调</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="weights-body">
+                                            <!-- 权重数据会动态加载 -->
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="2" style="text-align: center;"><strong>权重总和</strong></td>
+                                                <td style="text-align: center;" id="weights-total">100%</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                                
+                                <!-- 右侧：行业权重参考表 -->
+                                <div class="weights-reference">
+                                    <h3><i class="fas fa-table"></i> 行业权重参考表</h3>
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="text-align: center;">行业类型</th>
+                                                <th style="text-align: center;">资金权重</th>
+                                                <th style="text-align: center;">技术权重</th>
+                                                <th style="text-align: center;">运营权重</th>
+                                                <th style="text-align: center;">资源权重</th>
+                                                <th style="text-align: center;">权重总和</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>科技型</td>
+                                                <td>30%</td>
+                                                <td>35%</td>
+                                                <td>20%</td>
+                                                <td>15%</td>
+                                                <td>100%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>制造型</td>
+                                                <td>50%</td>
+                                                <td>20%</td>
+                                                <td>15%</td>
+                                                <td>15%</td>
+                                                <td>100%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>服务型</td>
+                                                <td>35%</td>
+                                                <td>10%</td>
+                                                <td>30%</td>
+                                                <td>25%</td>
+                                                <td>100%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>贸易型</td>
+                                                <td>25%</td>
+                                                <td>10%</td>
+                                                <td>40%</td>
+                                                <td>25%</td>
+                                                <td>100%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 第二行：股东画像 -->
+            <div class="row">
+                <div class="col-full">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-users"></i> 二、股东画像</h2>
+                            <button class="btn btn-sm" onclick="addShareholder()">
+                                <i class="fas fa-plus"></i> 添加股东
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-section">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: center;">股东姓名</th>
+                                            <th style="text-align: center;">股东类型</th>
+                                            <th style="text-align: center;">货币出资额（万元）</th>
+                                            <th style="text-align: center;">实际出资占比</th>
+                                            <th style="text-align: center;">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="shareholders-body">
+                                        <!-- 股东数据会动态加载 -->
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="2" style="text-align: center;"><strong>出资总额</strong></td>
+                                            <td style="text-align: center;" id="total-investment">100</td>
+                                            <td style="text-align: center;" id="investment-percentage" class="status-success">✅ 100%</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 第三行：贡献评分 -->
+            <div class="row">
+                <div class="col-full">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-star"></i> 三、贡献评分（1-10分）</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-section">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: center;">股东姓名</th>
+                                            <th style="text-align: center;">资金评分</th>
+                                            <th style="text-align: center;">技术评分</th>
+                                            <th style="text-align: center;">运营评分</th>
+                                            <th style="text-align: center;">资源评分</th>
+                                            <th style="text-align: center;">贡献总得分</th>
+                                            <th style="text-align: center;">初始股权分配</th>
+                                            <th style="text-align: center;">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="scores-body">
+                                        <!-- 评分数据会动态加载 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 第四行：股权分配结果 -->
+            <div class="row">
+                <div class="col-full">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-chart-bar"></i> 股权分配结果</h2>
+                            <span class="badge">基于贡献度量化</span>
+                        </div>
+                        <div class="card-body">
+                            <!-- 简洁的股权分配结果展示 -->
+                            <div class="equity-summary">
+                                <div class="summary-card">
+                                    <h3><i class="fas fa-balance-scale"></i> 初始股权分配</h3>
+                                    <p class="summary-desc">基于贡献评分计算，也适用于一般企业评估实际分红权，进而避免散伙发生。</p>
+                                    <p class="summary-note">（工商股权 ≠ 分红股权）</p>
+                                </div>
+                                
+                                <!-- 柱状图容器 -->
+                                <div class="chart-container">
+                                    <div class="chart-header">
+                                        <h4>实际出资占比 VS 初始股权分配</h4>
+                                    </div>
+                                    <div class="chart-content">
+                                        <canvas id="equityChart"></canvas>
+                                    </div>
+                                    <div class="chart-legend">
+                                        <div class="legend-item">
+                                            <div class="legend-color" style="background-color: #4A90E2;"></div>
+                                            <span>实际出资占比</span>
+                                        </div>
+                                        <div class="legend-item">
+                                            <div class="legend-color" style="background-color: #50E3C2;"></div>
+                                            <span>初始股权分配</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 简洁的股权分配表格 -->
+                                <div class="equity-table">
+                                    <h4>股东股权分配比例</h4>
+                                    <table class="compact-table">
+                                        <thead>
+                                            <tr>
+                                                <th>股东</th>
+                                                <th>实际出资占比</th>
+                                                <th>初始股权分配</th>
+                                                <th>差额</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="equity-table-body">
+                                            <!-- 动态生成 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <div class="result-actions">
+                                <button class="btn btn-primary" onclick="calculateEquity()">
+                                    <i class="fas fa-calculator"></i> 重新计算
+                                </button>
+                                <button class="btn btn-outline" onclick="printResults()">
+                                    <i class="fas fa-print"></i> 打印
+                                </button>
+                                <button class="btn btn-outline" onclick="downloadReport()">
+                                    <i class="fas fa-download"></i> 下载报告
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 第五行：新增极简股权架构设计框架 -->
+            <div class="row">
+                <div class="col-full">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-sitemap"></i> 四、极简股权架构设计框架</h2>
+                            <span class="badge">风险防范</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="framework-content">
+                                <div class="framework-grid-two-columns">
+                                    <!-- 左侧：关键规则和必备文件 -->
+                                    <div class="framework-column-left">
+                                        <div class="framework-section">
+                                            <h3><i class="fas fa-gavel"></i> 关键规则</h3>
+                                            <ol class="rules-list">
+                                                <li><strong>核心创始人持股≥51%（最优67%）</strong>，杜绝均分股权</li>
+                                                <li>设计与资金、时间、资源贡献挂钩的动态调整机制</li>
+                                                <li>股权相关事项（代持、期权等）均需书面化</li>
+                                                <li>明确资源股兑现条件及合伙人退出回购规则</li>
+                                                <li>明确CEO核心决策地位及股东会规则</li>
+                                                <li>禁止股权质押给外部个人/机构</li>
+                                                <li>婚姻存续期签订《婚内财产协议》隔离股权风险</li>
+                                                <li>规范关联交易定价与合同</li>
+                                            </ol>
+                                        </div>
+                                        
+                                        <div class="framework-section">
+                                            <h3><i class="fas fa-file-contract"></i> 必备文件</h3>
+                                            <ul class="framework-list">
+                                                <li><strong>核心文件</strong>：《股东协议》《公司章程》《出资协议》</li>
+                                                <li><strong>配套文件</strong>：《知识产权协议》《竞业禁止协议》《保密协议》《合伙人职责分工协议》</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 右侧：风险要点 -->
+                                    <div class="framework-column-right">
+                                        <div class="framework-section warning-section">
+                                            <h3><i class="fas fa-exclamation-triangle"></i> 风险要点</h3>
+                                            
+                                            <div class="risk-grid">
+                                                <div class="risk-category-column">
+                                                    <div class="risk-category-item">
+                                                        <h4>股权与控制权</h4>
+                                                        <div class="risk-category-desc">股权结构均分或核心创始人失控（如50:50，或股权被稀释至&lt;33.4%）。</div>
+                                                    </div>
+                                                    
+                                                    <div class="risk-category-item">
+                                                        <h4>财税合规</h4>
+                                                        <div class="risk-category-desc">公私账户资金混同，用个人账户收取公司营业款。<br>财务混乱、不记账或长期零申报。</div>
+                                                    </div>
+                                                    
+                                                    <div class="risk-category-item">
+                                                        <h4>股权激励</h4>
+                                                        <div class="risk-category-desc">股权激励（特别是"干股"）性质模糊，仅有口头承诺。</div>
+                                                    </div>
+                                                    
+                                                    <div class="risk-category-item">
+                                                        <h4>合同管理</h4>
+                                                        <div class="risk-category-desc">业务合同管理混乱，履约过程不留痕。</div>
+                                                    </div>
+                                                    
+                                                    <div class="risk-category-item">
+                                                        <h4>公司治理</h4>
+                                                        <div class="risk-category-desc">股东借款与投资款性质混淆，未签署任何文件。</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 股权架构图 -->
+                                <div class="framework-section diagram-section">
+                                    <h3><i class="fas fa-project-diagram"></i> 股权架构图示例</h3>
+                                    <div class="diagram-container">
+                                        <div class="diagram-wrapper">
+                                            <!-- 简化的股权架构图SVG -->
+                                            <svg width="1200" height="300" viewBox="0 0 1200 300" xmlns="http://www.w3.org/2000/svg">
+                                                <!-- 定义箭头标记 -->
+                                                <defs>
+                                                    <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="2" orient="auto" markerUnits="strokeWidth">
+                                                        <path d="M0,0 L0,4 L5,2 z" fill="#0000ff" />
+                                                    </marker>
+                                                </defs>
+                                                
+                                                <!-- 直接持股架构 -->
+                                                <text x="150" y="30" class="title-text">直接持股架构</text>
+                                                
+                                                <!-- 核心创始人 (A) -->
+                                                <rect x="30" y="80" width="120" height="35" class="founder-node"></rect>
+                                                <text x="90" y="98" class="node-text">核心创始人 (A)</text>
+                                                
+                                                <!-- 联合创始人 (B) -->
+                                                <rect x="180" y="80" width="120" height="35" class="founder-node"></rect>
+                                                <text x="240" y="98" class="node-text">联合创始人 (B)</text>
+                                                
+                                                <!-- 可预留10%股权池 -->
+                                                <rect x="350" y="80" width="140" height="35" class="pool-node"></rect>
+                                                <text x="420" y="98" class="node-text">可预留10%股权池</text>
+                                                
+                                                <!-- XX科技有限公司 -->
+                                                <rect x="70" y="180" width="180" height="35" class="company-node"></rect>
+                                                <text x="160" y="198" class="node-text">XX科技有限公司</text>
+                                                
+                                                <!-- 连接线 -->
+                                                <line x1="90" y1="115" x2="90" y2="155" class="solid-line"></line>
+                                                <line x1="240" y1="115" x2="240" y2="155" class="solid-line"></line>
+                                                <line x1="90" y1="155" x2="240" y2="155" class="solid-line"></line>
+                                                <line x1="165" y1="155" x2="165" y2="180" class="solid-line" marker-end="url(#arrow)"></line>
+                                                
+                                                <!-- 虚线连接和标签 -->
+                                                <path d="M90,80 L90,60 L420,60 L420,80" class="dashed-line"></path>
+                                                <text x="255" y="45" class="label-text">由核心创始人代持</text>
+                                                
+                                                <!-- 间接持股架构 -->
+                                                <text x="750" y="30" class="title-text">间接持股架构</text>
+                                                
+                                                <!-- 核心创始人 (A) -->
+                                                <rect x="620" y="80" width="120" height="35" class="founder-node"></rect>
+                                                <text x="680" y="98" class="node-text">核心创始人 (A)</text>
+                                                
+                                                <!-- XX管理咨询公司 -->
+                                                <rect x="620" y="140" width="140" height="35" class="management-node"></rect>
+                                                <text x="690" y="158" class="node-text">XX管理咨询公司</text>
+                                                
+                                                <!-- 联合创始人 (B) -->
+                                                <rect x="780" y="140" width="120" height="35" class="founder-node"></rect>
+                                                <text x="840" y="158" class="node-text">联合创始人 (B)</text>
+                                                
+                                                <!-- 可预留10%股权池 -->
+                                                <rect x="920" y="80" width="140" height="35" class="pool-node"></rect>
+                                                <text x="990" y="98" class="node-text">可预留10%股权池</text>
+                                                
+                                                <!-- XX科技有限公司 -->
+                                                <rect x="650" y="220" width="180" height="35" class="company-node"></rect>
+                                                <text x="740" y="238" class="node-text">XX科技有限公司</text>
+                                                
+                                                <!-- 连接线 -->
+                                                <line x1="680" y1="115" x2="680" y2="140" class="solid-line" marker-end="url(#arrow)"></line>
+                                                <line x1="690" y1="175" x2="690" y2="205" class="solid-line"></line>
+                                                <line x1="840" y1="175" x2="840" y2="205" class="solid-line"></line>
+                                                <line x1="690" y1="205" x2="840" y2="205" class="solid-line"></line>
+                                                <line x1="765" y1="205" x2="765" y2="220" class="solid-line" marker-end="url(#arrow)"></line>
+                                                
+                                                <!-- 虚线连接和标签 -->
+                                                <path d="M680,80 L680,60 L990,60 L990,80" class="dashed-line"></path>
+                                                <text x="835" y="45" class="label-text">由核心创始人代持</text>
+                                            </svg>
+                                        </div>
+                                        <p class="diagram-note">注：上图展示了两种常见的股权架构模式，左侧为直接持股，右侧为间接持股。在实际应用中，建议结合企业具体情况选择合适架构。</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- 注意事项 -->
+                                <div class="framework-section note-section">
+                                    <h3><i class="fas fa-lightbulb"></i> 重要提醒</h3>
+                                    <div class="note-content">
+                                        <p><strong>建议：</strong>以上框架仅为简化版参考，实际股权架构设计应结合企业具体情况，并咨询专业法律和财务顾问。</p>
+                                        <p><strong>核心目标：</strong>确保创始人控制权，明确各方权利义务，防范未来潜在纠纷。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>股权设计助手 © 2023 | 简化模式 v1.3 | 本工具仅供参考，建议咨询专业律师</p>
+            <div class="footer-links">
+                <a href="#" onclick="showHelp()"><i class="fas fa-question-circle"></i> 使用帮助</a>
+                <a href="#" onclick="showFeedback()"><i class="fas fa-comment-dots"></i> 反馈建议</a>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- 评分指南模态框 -->
+    <div id="scoringGuideModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>评分指南</h3>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="scoringGuideContent">
+                <!-- 评分指南内容会动态加载 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 异步加载外部库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="script.js" defer></script>
+    
+    <!-- 页面加载控制脚本 -->
+    <script>
+        // 显示加载动画
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('main-container').style.display = 'block';
+                
+                // 检查关键函数是否已加载
+                if (typeof calculateEquity === 'function') {
+                    // 延迟计算，确保DOM完全渲染
+                    setTimeout(function() {
+                        calculateEquity();
+                    }, 100);
+                } else {
+                    // 如果函数还未加载，等待一下再尝试
+                    setTimeout(function() {
+                        if (typeof calculateEquity === 'function') {
+                            calculateEquity();
+                        }
+                    }, 500);
+                }
+            }, 300);
+        });
+        
+        // 如果页面加载失败，提供后备方案
+        setTimeout(function() {
+            const loading = document.getElementById('loading');
+            if (loading && loading.style.display !== 'none') {
+                document.getElementById('loading').innerHTML = 
+                    '<div style="text-align: center; padding: 40px;">' +
+                    '<h3 style="color: #ef4444;">加载超时</h3>' +
+                    '<p>如果工具长时间未加载，请尝试：</p>' +
+                    '<ul style="text-align: left; margin: 20px auto; max-width: 300px;">' +
+                    '<li>刷新页面</li>' +
+                    '<li>检查网络连接</li>' +
+                    '<li>清除浏览器缓存后重试</li>' +
+                    '</ul>' +
+                    '<button onclick="location.reload()" style="padding: 10px 20px; background: #6a11cb; color: white; border: none; border-radius: 5px; cursor: pointer;">刷新页面</button>' +
+                    '</div>';
+            }
+        }, 10000); // 10秒后显示错误信息
+    </script>
+</body>
+</html>
